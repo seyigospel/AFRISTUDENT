@@ -61,31 +61,83 @@
 <footer class="footer"><div class="wrap"><div class="footGrid"><div><div class="brand" style="color:white"><span class="brandmark">A</span><span>AFRISTUDENT<small style="color:#ddd">Learn. Create. Connect. Earn.</small></span></div><p>A platform designed to help students, graduates and young entrepreneurs build independent opportunities across Africa.</p></div><div><h4>Explore</h4><a href="#features">Marketplace</a><a href="#features">Opportunities</a><a href="#features">Learning</a></div><div><h4>Membership</h4><a href="#membership">Plans</a><a href="#" onclick="registerView()">Register</a><a href="#" onclick="loginView()">Login</a></div><div><h4>Support</h4><a href="#about">About AFRISTUDENT</a><a href="mailto:hello@afristudent.example">Contact (configure email)</a><a href="#difference">Safety & trust</a><a href="#" onclick="adminPreviewOpen()">Admin interface preview</a></div></div><div class="copy">© <span id="year"></span> AFRISTUDENT. Prototype build — local demo data only. Secure authentication, shared database, moderation and payments are not yet connected.</div></div></footer>
 </div>
 <div id="auth" class="auth hidden"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><a class="brand" href="#" onclick="home()"><span class="brandmark">A</span><span>AFRISTUDENT<small>Learn. Create. Connect. Earn.</small></span></a><button class="btn pale" onclick="home()">← Homepage</button></div>
-<div class="authBox" id="registerBox"><h1>Create your account</h1><p class="muted">Join students, graduates and young entrepreneurs across Africa.</p><form id="registerForm"><div class="formGrid">
+<div class="authBox" id="registerBox"><h1>Create your account</h1><p class="muted">Join students, graduates and young entrepreneurs across Africa. Email confirmation is required.</p><form id="registerForm"><div class="formGrid">
 <div class="field"><label>Full name *</label><input name="name" required></div><div class="field"><label>Email address *</label><input name="email" type="email" required></div>
 <div class="field"><label>Password *</label><input name="password" type="password" minlength="8" required></div><div class="field"><label>Country *</label><select name="country" required><option value="">Select country</option><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Uganda</option><option>Rwanda</option><option>Tanzania</option><option>Zambia</option><option>Cameroon</option><option>Senegal</option><option>Other African country</option></select></div>
 <div class="field"><label>Member type *</label><select name="type" required><option>Student</option><option>Graduate</option><option>Young Entrepreneur</option></select></div><div class="field"><label>Membership plan *</label><select name="plan" id="plan"><option>Student Member</option><option>Professional Member</option><option>Entrepreneur Member</option></select></div>
 <div class="field full"><label>Skills / business interests</label><input name="skills" placeholder="e.g. design, fashion, tutoring, technology"></div><div class="field full"><label><input type="checkbox" required style="width:auto"> I agree to the community rules and terms.</label></div></div>
-<div class="notice"><b>Demo notice:</b> This preview stores test account details in this browser only. It is not secure production authentication and does not charge membership fees. Do not use a real password.</div><button class="btn gold" style="width:100%">Create demo account</button></form><p style="text-align:center">Already registered? <a href="#" onclick="loginView()" style="color:var(--p);font-weight:900">Login</a></p></div>
-<div class="authBox hidden" id="loginBox"><h1>Welcome back</h1><p class="muted">Sign in to your demo member workspace.</p><form id="loginForm"><div class="field"><label>Email</label><input name="email" type="email" required></div><div class="field"><label>Password</label><input name="password" type="password" required></div><button class="btn purple" style="width:100%">Login</button></form><p style="text-align:center">New member? <a href="#" onclick="registerView()" style="color:var(--p);font-weight:900">Register</a></p><div class="notice">Demo accounts are saved only in the same browser. This is not secure authentication.</div></div></div></div>
+<div class="notice"><b>Demo notice:</b> This preview stores test account details in this browser only. It is not secure production authentication and does not charge membership fees. Do not use a real password.</div><button class="btn gold" style="width:100%">Create account</button></form><p style="text-align:center">Already registered? <a href="#" onclick="loginView()" style="color:var(--p);font-weight:900">Login</a></p></div>
+<div class="authBox hidden" id="loginBox"><h1>Welcome back</h1><p class="muted">Sign in to your AFRISTUDENT member workspace.</p><form id="loginForm"><div class="field"><label>Email</label><input name="email" type="email" required></div><div class="field"><label>Password</label><input name="password" type="password" required></div><button class="btn purple" style="width:100%">Login</button></form><p style="text-align:center">New member? <a href="#" onclick="registerView()" style="color:var(--p);font-weight:900">Register</a></p><div class="notice">Your account is securely managed by AFRISTUDENT authentication. Confirm your email address if you are registering for the first time.</div></div></div></div>
 <div id="app" class="app hidden"><div class="appTop"><div class="wrap"><a class="brand" href="#" onclick="home()"><span class="brandmark">A</span><span>AFRISTUDENT<small>Member workspace</small></span></a><div style="display:flex;align-items:center;gap:9px"><span id="topName" style="font-size:12px;font-weight:850"></span><button class="btn outline" onclick="logout()">Logout</button></div></div></div><div class="wrap layout"><aside class="side"><div class="sideUser"><div class="avatar" id="avatar">A</div><b id="sideName">Member</b><div id="sideRole" class="muted" style="font-size:10px;margin-top:4px"></div></div><div id="sideMenu"></div></aside><main class="content" id="screen"></main></div></div>
 <div id="toast" class="toast hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=s=>document.querySelector(s),KEY='afristudent_demo_accounts_v2',SESSION='afristudent_demo_session_v2',DATA='afristudent_demo_data_v3';let me=null,adminPreview=false;
+const $=s=>document.querySelector(s),DATA='afristudent_demo_data_v3';
+const SUPABASE_URL='https://uczeubhdudrdxlgibrxz.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_3ZR1K9LFSh3xoG5_hHzvCg_guYyons2';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let me=null,authUser=null,adminPreview=false;
 const price={'Student Member':'$2.99/month','Professional Member':'$6.99/month','Entrepreneur Member':'$9.99/month'};
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function say(s){let t=$('#toast');t.textContent=s;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3400)}
 function home(){ $('#public').classList.remove('hidden');$('#auth').classList.add('hidden');$('#app').classList.add('hidden');window.scrollTo(0,0)}
 function registerView(p){$('#public').classList.add('hidden');$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');$('#registerBox').classList.remove('hidden');$('#loginBox').classList.add('hidden');if(p)$('#plan').value=p;window.scrollTo(0,0)}
 function loginView(){ $('#public').classList.add('hidden');$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');$('#registerBox').classList.add('hidden');$('#loginBox').classList.remove('hidden');window.scrollTo(0,0)}
-function allUsers(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function memberTypeFromForm(value){if(value==='Graduate')return'Professional';if(value==='Young Entrepreneur')return'Entrepreneur';return'Student'}
+function planFromMemberType(value){if(value==='Professional')return'Professional Member';if(value==='Entrepreneur')return'Entrepreneur Member';return'Student Member'}
+async function loadMember(user){
+  authUser=user;
+  const meta=user.user_metadata||{};
+  const {data:profile,error}=await sb.from('member_profiles').select('*').eq('id',user.id).maybeSingle();
+  if(error)console.error('Profile load:',error.message);
+  const memberType=profile?.member_type||meta.member_type||'Student';
+  me={id:user.id,name:profile?.full_name||meta.full_name||user.email?.split('@')[0]||'Member',email:user.email||'',country:profile?.country||meta.country||'',type:memberType,plan:profile?.membership_plan||planFromMemberType(memberType),skills:profile?.skills||meta.skills||'',created:user.created_at};
+  openApp();
+}
+async function restoreSession(){
+  const {data,error}=await sb.auth.getSession();
+  if(error){console.error(error.message);return}
+  if(data.session?.user)await loadMember(data.session.user);
+}
 function getData(){try{return JSON.parse(localStorage.getItem(DATA)||'{}')}catch(e){return {}}}
 function saveData(d){localStorage.setItem(DATA,JSON.stringify(d))}
 function memberData(){let d=getData();d[me.email]=d[me.email]||{listings:[],partners:[],canvases:[],stories:[],projects:[]};return d[me.email]}
 function updateMemberData(v){let d=getData();d[me.email]=v;saveData(d)}
-$('#registerForm').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target),u={id:'m'+Date.now(),name:f.get('name').trim(),email:f.get('email').toLowerCase().trim(),password:f.get('password'),country:f.get('country'),type:f.get('type'),plan:f.get('plan'),skills:f.get('skills'),created:new Date().toISOString()};let a=allUsers();if(a.some(x=>x.email===u.email)){say('Email already registered. Please login.');return}a.push(u);localStorage.setItem(KEY,JSON.stringify(a));localStorage.setItem(SESSION,u.email);me=u;say('Demo account created. No payment was collected.');openApp()});
-$('#loginForm').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target),u=allUsers().find(x=>x.email===f.get('email').toLowerCase().trim()&&x.password===f.get('password'));if(!u){say('Demo account not found in this browser. Register first.');return}me=u;localStorage.setItem(SESSION,u.email);openApp()});
-function logout(){localStorage.removeItem(SESSION);me=null;adminPreview=false;home();say('Logged out.')}
+$('#registerForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=e.target.querySelector('button[type="submit"],button:not([type])');
+  if(button){button.disabled=true;button.textContent='Creating account...'}
+  try{
+    const f=new FormData(e.target);
+    const name=String(f.get('name')||'').trim();
+    const email=String(f.get('email')||'').toLowerCase().trim();
+    const country=String(f.get('country')||'');
+    const memberType=memberTypeFromForm(String(f.get('type')||'Student'));
+    const skills=String(f.get('skills')||'').trim();
+    const {data,error}=await sb.auth.signUp({
+      email,
+      password:String(f.get('password')||''),
+      options:{emailRedirectTo:window.location.origin+'/',data:{full_name:name,country,member_type:memberType,skills}}
+    });
+    if(error)throw error;
+    if(data.session?.user){await loadMember(data.session.user);say('Your AFRISTUDENT account has been created.')}
+    else{say('Registration received. Please check your email and confirm your address before logging in.');loginView();e.target.reset()}
+  }catch(error){say(error.message||'Registration failed. Please try again.')}
+  finally{if(button){button.disabled=false;button.textContent='Create account'}}
+});
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=e.target.querySelector('button[type="submit"],button:not([type])');
+  if(button){button.disabled=true;button.textContent='Signing in...'}
+  try{
+    const f=new FormData(e.target);
+    const {data,error}=await sb.auth.signInWithPassword({email:String(f.get('email')||'').toLowerCase().trim(),password:String(f.get('password')||'')});
+    if(error)throw error;
+    if(data.user)await loadMember(data.user);
+  }catch(error){say(error.message||'Login failed. Check your email and password.')}
+  finally{if(button){button.disabled=false;button.textContent='Login'}}
+});
+async function logout(){await sb.auth.signOut();me=null;authUser=null;adminPreview=false;home();say('Logged out.')}
 function role(){if(adminPreview)return'Admin';if(me.plan==='Entrepreneur Member')return'Entrepreneur';if(me.plan==='Professional Member')return'Professional';return'Student'}
 function openApp(){if(!me)return;$('#public').classList.add('hidden');$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');$('#topName').textContent=me.name;$('#sideName').textContent=me.name;$('#avatar').textContent=me.name.charAt(0).toUpperCase();$('#sideRole').textContent=role()+' dashboard · '+me.country;dashboard('overview')}
 const common=[['overview','▦ Overview'],['profile','◎ My profile'],['score','🏅 Progress score'],['opportunities','⌕ Opportunities'],['marketplace','▣ Marketplace'],['partners','♧ Partner matching'],['work','⌂ Work from home'],['studio','🚀 Business studio'],['challenges','🧠 Build challenges'],['graduate','🎓 Graduate hub'],['spotlight','🌟 Business spotlight'],['stories','📖 Success stories'],['learning','▤ Learning academy'],['community','🌍 Africa Connect'],['messages','✉ Messages'],['membership','★ Membership'],['safety','🛡️ Safety centre'],['settings','⚙ Settings']];
@@ -116,7 +168,7 @@ function newListing(){let t=prompt('Product or service name:');if(!t)return;let 
 function postPartner(){let a=$('#idea').value.trim(),b=$('#need').value.trim();if(!a||!b){say('Please complete both fields.');return}let d=memberData();d.partners.push({idea:a,need:b,created:new Date().toISOString()});updateMemberData(d);$('#partnerOutput').innerHTML=`<div class="notice">Saved demo idea: <b>${esc(a)}</b><br>${esc(b)}<br>Saved in this browser only; not visible to other members.</div>`}
 function saveCanvas(){let a=$('#bizName').value.trim(),b=$('#bizProblem').value.trim(),c=$('#bizCustomer').value.trim(),d=$('#bizStep').value.trim();if(!a||!b||!c||!d){say('Please complete all four idea canvas fields.');return}let data=memberData();data.canvases.push({name:a,problem:b,customer:c,step:d,created:new Date().toISOString()});updateMemberData(data);$('#canvasOut').innerHTML=`<div class="notice"><b>${esc(a)}</b><br>Problem: ${esc(b)}<br>Customer: ${esc(c)}<br>First test: ${esc(d)}<br>Saved in this browser only.</div>`}
 $('#year').textContent=new Date().getFullYear();
-let remembered=localStorage.getItem(SESSION);if(remembered){let u=allUsers().find(x=>x.email===remembered);if(u){me=u;openApp()}}
+restoreSession();
 </script>
 </body>
 </html>
